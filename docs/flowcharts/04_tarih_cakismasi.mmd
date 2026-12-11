@@ -1,0 +1,70 @@
+%% Tarih Çakışması Kontrolü – Mini Otel Rezervasyon Sistemi
+flowchart TD
+    A1([Başla])
+    I1[/"Oda no, giriş ve çıkış tarihi<br/>oluşturma, güncelleme veya arama"/]
+    D0{"Oluşturma veya güncelleme yolu mu?"}
+    P1["_validate_booking: kişi sayısını sayıya çevir"]
+    D1{"Kişi sayısı oda kapasitesini aşıyor mu?"}
+    E1["Hata: Kişi sayısı (N) oda kapasitesini (K) aşıyor."]
+    P2["is_room_available çağrılır<br/>aramada find_available_rooms her aday oda için çağırır"]
+    D2{"Oda var mı? get_room"}
+    E2["Hata: N numaralı oda bulunamadı."]
+    D3{"Tarih biçimi geçerli ve<br/>çıkış girişten sonra mı? _parse_stay"}
+    E3["Hata: tarih geçersiz veya<br/>Çıkış tarihi giriş tarihinden sonra olmalıdır."]
+    D4{"haric_rez_id verildi mi?<br/>güncellemede kendi kaydı"}
+    P3["haric_rez_id sayıya çevrilir"]
+    P4["Odanın iptal edilmemiş rezervasyonlarını al<br/>_room_reservations ve _active_reservations"]
+    D5{"Kontrol edilecek rezervasyon kaldı mı?"}
+    D6{"Rezervasyon haric_rez_id mi?"}
+    P5["Bu rezervasyonu atla"]
+    D7{"dates_overlap: yeni_giris #lt; mevcut_cikis<br/>ve yeni_cikis #gt; mevcut_giris?"}
+    R1["False döner: oda dolu"]
+    R2["True döner: oda boş"]
+    E4["Hata: N numaralı oda seçilen tarihlerde dolu."]
+    O1["Arama: oda listeden çıkarılır"]
+    O2["Oluşturma veya güncelleme devam eder"]
+    O3["Arama: oda uygun odalar listesine girer"]
+    D8{"Çağıran arama mı?"}
+    D9{"Çağıran arama mı?"}
+    N1["Not: çıkış günü müsaittir<br/>10-15 ile 15-17: 15 #lt; 15 yanlış, çakışmaz<br/>10-15 ile 12-17: çakışır<br/>İptal edilen rezervasyonlar hesaba katılmaz"]
+    A2([Bitiş])
+
+    A1 --> I1 --> D0
+    D0 -->|Evet| P1
+    D0 -->|Hayır| P2
+    P1 --> D1
+    D1 -->|Evet| E1
+    D1 -->|Hayır| P2
+    P2 --> D2
+    D2 -->|Hayır| E2
+    D2 -->|Evet| D3
+    D3 -->|Hayır| E3
+    D3 -->|Evet| D4
+    D4 -->|Evet| P3
+    D4 -->|Hayır| P4
+    P3 --> P4
+    P4 --> D5
+    D5 -->|Evet| D6
+    D5 -->|Hayır| R2
+    D6 -->|Evet| P5
+    D6 -->|Hayır| D7
+    P5 --> D5
+    D7 -->|Hayır| D5
+    D7 -->|Evet| R1
+    N1 -.-> D7
+    R1 --> D8
+    D8 -->|Evet| O1
+    D8 -->|Hayır| E4
+    R2 --> D9
+    D9 -->|Evet| O3
+    D9 -->|Hayır| O2
+    O1 --> A2
+    O2 --> A2
+    O3 --> A2
+
+    classDef hata fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef basari fill:#e2f5e6,stroke:#27ae60,color:#000
+    classDef girdi fill:#e8f0fe,stroke:#2e86de,color:#000
+    class E1,E2,E3,E4 hata
+    class R2,O2,O3 basari
+    class I1 girdi

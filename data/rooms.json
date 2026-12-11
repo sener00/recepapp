@@ -1,1 +1,122 @@
-[]
+[
+    {
+        "no": 101,
+        "tip": "tek",
+        "kapasite": 1,
+        "gecelik_fiyat": 1000.0
+    },
+    {
+        "no": 102,
+        "tip": "tek",
+        "kapasite": 1,
+        "gecelik_fiyat": 1000.0
+    },
+    {
+        "no": 103,
+        "tip": "tek",
+        "kapasite": 1,
+        "gecelik_fiyat": 1100.0
+    },
+    {
+        "no": 104,
+        "tip": "tek",
+        "kapasite": 1,
+        "gecelik_fiyat": 1100.0
+    },
+    {
+        "no": 105,
+        "tip": "tek",
+        "kapasite": 1,
+        "gecelik_fiyat": 1200.0
+    },
+    {
+        "no": 201,
+        "tip": "tek",
+        "kapasite": 1,
+        "gecelik_fiyat": 1200.0
+    },
+    {
+        "no": 202,
+        "tip": "çift",
+        "kapasite": 2,
+        "gecelik_fiyat": 1600.0
+    },
+    {
+        "no": 203,
+        "tip": "çift",
+        "kapasite": 2,
+        "gecelik_fiyat": 1600.0
+    },
+    {
+        "no": 204,
+        "tip": "çift",
+        "kapasite": 2,
+        "gecelik_fiyat": 1700.0
+    },
+    {
+        "no": 205,
+        "tip": "çift",
+        "kapasite": 2,
+        "gecelik_fiyat": 1700.0
+    },
+    {
+        "no": 301,
+        "tip": "çift",
+        "kapasite": 2,
+        "gecelik_fiyat": 1800.0
+    },
+    {
+        "no": 302,
+        "tip": "çift",
+        "kapasite": 2,
+        "gecelik_fiyat": 1900.0
+    },
+    {
+        "no": 303,
+        "tip": "aile",
+        "kapasite": 3,
+        "gecelik_fiyat": 2400.0
+    },
+    {
+        "no": 304,
+        "tip": "aile",
+        "kapasite": 3,
+        "gecelik_fiyat": 2500.0
+    },
+    {
+        "no": 305,
+        "tip": "aile",
+        "kapasite": 4,
+        "gecelik_fiyat": 2700.0
+    },
+    {
+        "no": 401,
+        "tip": "aile",
+        "kapasite": 4,
+        "gecelik_fiyat": 2600.0
+    },
+    {
+        "no": 402,
+        "tip": "aile",
+        "kapasite": 4,
+        "gecelik_fiyat": 2800.0
+    },
+    {
+        "no": 403,
+        "tip": "suit",
+        "kapasite": 2,
+        "gecelik_fiyat": 4000.0
+    },
+    {
+        "no": 404,
+        "tip": "suit",
+        "kapasite": 4,
+        "gecelik_fiyat": 4800.0
+    },
+    {
+        "no": 405,
+        "tip": "suit",
+        "kapasite": 4,
+        "gecelik_fiyat": 5500.0
+    }
+]

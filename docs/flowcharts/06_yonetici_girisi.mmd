@@ -1,0 +1,47 @@
+%% Yönetici Girişi – Mini Otel Rezervasyon Sistemi
+flowchart TD
+    A1([Başla])
+    P0["Ana ekran: Yönetici Girişi butonu<br/>show_frame admin_login"]
+    I1[/"Kullanıcı Adı ve Şifre<br/>şifre gizli, Giriş Yap veya Enter"/]
+    P1["App.login_admin: run_safely ile Hotel.check_admin<br/>kullanıcı adı kırpılır"]
+    D1{"Kullanıcı adı veya şifre boş mu?"}
+    E1["Hata: Kullanıcı adı ve şifre boş bırakılamaz."]
+    P2["admin.json okunur: load_admin<br/>alanlar kullanici_adi, tuz ve sifre_hash, her girişte okunur"]
+    D2{"Yönetici bilgileri okunabildi mi?"}
+    E2["Hata: Yönetici bilgileri okunamadı: sebep"]
+    D3{"Kullanıcı adı ve şifre eşleşiyor mu?<br/>şifre tuzla hash'lenip compare_digest ile karşılaştırılır"}
+    E3["Hata: Kullanıcı adı veya şifre hatalı.<br/>hangi alanın yanlış olduğu söylenmez"]
+    P3["Şifre kutusu temizlenir, odak şifreye gider<br/>giriş ekranında kalınır"]
+    P4["admin_logged_in = True"]
+    P5["show_frame admin"]
+    D4{"Korumalı sayfa ve oturum açık mı?<br/>PROTECTED_FRAMES kontrolü"}
+    P6["Giriş ekranı açılır"]
+    P7["Yönetici Paneli açılır: Özet bölümü"]
+    I2[/"Çıkış Yap butonu"/]
+    P8["logout_admin: admin_logged_in = False<br/>giriş formu temizlenir, ana ekrana dönülür"]
+    A2([Bitiş])
+
+    A1 --> P0 --> I1 --> P1 --> D1
+    D1 -->|Evet| E1
+    D1 -->|Hayır| P2
+    P2 --> D2
+    D2 -->|Hayır| E2
+    D2 -->|Evet| D3
+    D3 -->|Hayır| E3
+    D3 -->|Evet| P4
+    E1 --> P3
+    E2 --> P3
+    E3 --> P3
+    P3 --> I1
+    P4 --> P5 --> D4
+    D4 -->|Hayır| P6
+    D4 -->|Evet| P7
+    P6 --> I1
+    P7 --> I2 --> P8 --> A2
+
+    classDef hata fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef basari fill:#e2f5e6,stroke:#27ae60,color:#000
+    classDef girdi fill:#e8f0fe,stroke:#2e86de,color:#000
+    class E1,E2,E3 hata
+    class P7 basari
+    class I1,I2 girdi

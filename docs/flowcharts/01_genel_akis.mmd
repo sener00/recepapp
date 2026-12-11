@@ -1,0 +1,60 @@
+%% Genel Program Akışı – Mini Otel Rezervasyon Sistemi
+flowchart TD
+    A1([Başla: python3 main.py]) --> A2["Hotel() rooms.json ve reservations.json dosyalarını yükler"]
+    A2 --> D1{Dosya var ve geçerli mi?}
+    D1 -->|Hayır| A3["Dosya yok veya bozuksa boş liste, hata mesajı load_errors listesine eklenir"]
+    D1 -->|Evet| D2{Bozuk kayıt var mı?}
+    D2 -->|Evet| A4["Bozuk kayıt atlanır, sağlam kayıtlar yüklenir, uyarı mesajı eklenir"]
+    D2 -->|Hayır| A5["App kurulur: Ana ekran, Müşteri, Yönetici Girişi, Yönetici Paneli sayfaları oluşturulur"]
+    A3 --> A5
+    A4 --> A5
+    A5 --> D3{load_errors dolu mu?}
+    D3 -->|Evet| E1["Veri Yükleme Uyarısı kutusu: yükleme hataları gösterilir"]
+    D3 -->|Hayır| H1[Ana ekran]
+    E1 --> H1
+    H1 --> I1[/Menü seçimi: Müşteri Paneli, Yönetici Girişi, Çıkış/]
+    I1 --> D4{Hangi seçim?}
+    D4 -->|Müşteri Paneli| C1["Müşteri Paneli açılır, odalar tazelenir"]
+    D4 -->|Yönetici Girişi| L1["show_frame admin_login: giriş ekranı"]
+    D4 -->|Çıkış| X1["app.destroy: pencere kapanır"]
+
+    C1 --> I2[/Sekme seçimi/]
+    I2 --> D5{Hangi sekme?}
+    D5 -->|Odalar| C2[Tüm odalar tabloda listelenir]
+    D5 -->|Uygun Oda Ara| C3[["Bkz. 02_uygun_oda_arama"]]
+    D5 -->|Rezervasyon Yap| C4[["Bkz. 03_rezervasyon_olusturma"]]
+    D5 -->|Rezervasyon Sorgula / İptal| C5["Numarayla sorgulama, onayla iptal; iptal sonrası JSON güncellenir<br/>Bkz. 05_rezervasyon_iptali"]
+    D5 -->|Ana Sayfaya Dön| H1
+    C2 --> I2
+    C3 --> I2
+    C4 --> I2
+    C5 --> I2
+
+    L1 --> I3[/Kullanıcı adı ve şifre/]
+    L1 -->|Ana Sayfaya Dön| H1
+    I3 --> D6{Bilgiler doğru mu?}
+    D6 -->|Hayır| E2["Hata kutusu: boş alan, okunamayan yönetici dosyası veya Kullanıcı adı veya şifre hatalı.<br/>Bkz. 06_yonetici_girisi"]
+    E2 --> L1
+    D6 -->|Evet| A6["admin_logged_in = True"]
+    A6 --> P1["show_frame admin: korumalı sayfa kontrolü, oturum var, panel açılır"]
+    P1 --> I4[/Bölüm seçimi/]
+    I4 --> D7{Hangi bölüm?}
+    D7 -->|Özet, Doluluk, Gelir ve İstatistik| P2["Veriden hesaplanan istatistikler gösterilir"]
+    D7 -->|Oda Yönetimi, Rezervasyon Yönetimi| P3["Ekle, güncelle, sil, iptal işlemleri; değişiklik JSON dosyasına yazılır"]
+    D7 -->|Müşteriler| P4[Müşteri listesi gösterilir]
+    D7 -->|Çıkış Yap| P5["logout_admin: admin_logged_in = False, giriş formu temizlenir"]
+    P2 --> I4
+    P3 --> I4
+    P4 --> I4
+    P5 --> H1
+
+    G1["Not - show_frame koruması: admin sayfası istenir ama<br/>admin_logged_in False ise giriş ekranı açılır"] -.-> L1
+
+    X1 --> Z1([Bitiş])
+
+    classDef hata fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef basari fill:#e2f5e6,stroke:#27ae60,color:#000
+    classDef girdi fill:#e8f0fe,stroke:#2e86de,color:#000
+    class E1,E2,A3,A4 hata
+    class A6,P1 basari
+    class I1,I2,I3,I4 girdi

@@ -1,0 +1,63 @@
+%% Rezervasyon İptali – Mini Otel Rezervasyon Sistemi
+flowchart TD
+    A1([Başla])
+    D0{"Hangi panelden?"}
+    I1[/"Rezervasyon numarası"/]
+    P1["Sorgula: reservation_details"]
+    D1{"Numara pozitif tam sayı mı<br/>ve rezervasyon var mı?"}
+    E1["Hata: Rezervasyon numarası pozitif bir tam sayı olmalıdır.<br/>veya N numaralı rezervasyon bulunamadı."]
+    P2["Rezervasyon bilgileri gösterilir"]
+    I2[/"Rezervasyonu İptal Et butonu"/]
+    D2{"Sorgulanmış rezervasyon var mı?"}
+    W1["Uyarı: Önce bir rezervasyon sorgulayın."]
+    I3[/"Tablodan satır seç ve İptal Et butonu"/]
+    D3{"Tablodan satır seçili mi?"}
+    W2["Uyarı: Lütfen tablodan bir rezervasyon seçin."]
+    D4{"İptal Onayı: iptal etmek istediğinize<br/>emin misiniz?"}
+    P3["Değişiklik yapılmaz"]
+    P4["cancel_reservation: get_reservation"]
+    D5{"Durum zaten iptal mi?"}
+    E2["Hata: N numaralı rezervasyon zaten iptal edilmiş."]
+    D7{"Tamamlanmış mı?<br/>iptal değil ve çıkış bugün veya geçmişte"}
+    E4["Hata: N numaralı rezervasyon tamamlanmış; iptal edilemez."]
+    P5["Durumu iptal olan yeni nesne kurulur<br/>kayıt silinmez, numara tekrar kullanılmaz"]
+    P6["_save_reservations: önce reservations.json dosyasına yazılır"]
+    D6{"Dosyaya yazılabildi mi?"}
+    E3["Hata: StorageError mesajı<br/>bellekteki liste değişmez"]
+    P7["Bellekteki liste güncellenir"]
+    S1["Bilgi: İptal Edildi<br/>N numaralı rezervasyon iptal edildi."]
+    P8["Müşteri: bilgiler yeniden gösterilir, Durum: İptal Edildi<br/>Yönetici: tablo yenilenir ve satır seçili kalır"]
+    N1["Oda o tarihlerde tekrar müsait<br/>çakışma kontrolü iptalleri saymaz"]
+    A2([Bitiş])
+
+    A1 --> D0
+    D0 -->|"Müşteri Paneli: Rezervasyon Sorgula / İptal"| I1
+    D0 -->|"Yönetici Paneli: Rezervasyon Yönetimi"| I3
+    I1 --> P1 --> D1
+    D1 -->|Hayır| E1
+    D1 -->|Evet| P2
+    P2 --> I2 --> D2
+    D2 -->|Hayır| W1
+    D2 -->|Evet| D4
+    I3 --> D3
+    D3 -->|Hayır| W2
+    D3 -->|Evet| D4
+    D4 -->|Hayır| P3
+    D4 -->|Evet| P4
+    P4 --> D5
+    D5 -->|Evet| E2
+    D5 -->|Hayır| D7
+    D7 -->|Evet| E4
+    D7 -->|Hayır| P5
+    P5 --> P6 --> D6
+    D6 -->|Hayır| E3
+    D6 -->|Evet| P7
+    P7 --> S1 --> P8 --> N1
+    N1 --> A2
+
+    classDef hata fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef basari fill:#e2f5e6,stroke:#27ae60,color:#000
+    classDef girdi fill:#e8f0fe,stroke:#2e86de,color:#000
+    class E1,E2,E3,E4,W1,W2 hata
+    class S1,N1 basari
+    class I1,I2,I3 girdi

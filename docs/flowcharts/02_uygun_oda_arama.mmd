@@ -1,0 +1,46 @@
+%% Uygun Oda Arama – Mini Otel Rezervasyon Sistemi
+flowchart TD
+    N0["Not: Kırmızı kutular App.run_safely ile #quot;Hata#quot; penceresinde gösterilen mesajlardır.<br/>Kullanıcı pencereyi kapatıp formu düzeltir ve tekrar dener."]
+    N0 -.- A1
+    A1([Başla: Uygun Oda Ara sekmesi]) --> I1[/"Giriş tarihi, çıkış tarihi, kişi sayısı, oda tipi (varsayılan Tümü), min ve maks fiyat (opsiyonel)"/]
+    I1 --> A2["Ara düğmesi: Hotel.find_available_rooms çağrılır, run_safely ile"]
+    A2 --> D1{Giriş tarihi dolu ve GG.AA.YYYY mi?}
+    D1 -->|Hayır, boş| E1["Giriş tarihi boş bırakılamaz."]
+    D1 -->|Hayır, biçim hatalı| E2["Giriş tarihi geçersiz. GG.AA.YYYY biçiminde geçerli bir tarih girin (ör. 15.11.2026)."]
+    D1 -->|Evet| D2{Çıkış tarihi dolu ve geçerli mi?}
+    D2 -->|Hayır| E3["Çıkış tarihi boş bırakılamaz. veya Çıkış tarihi geçersiz. (aynı biçim mesajı)"]
+    D2 -->|Evet| D3{Çıkış, girişten sonra mı?}
+    D3 -->|Hayır| E4["Çıkış tarihi giriş tarihinden sonra olmalıdır."]
+    D3 -->|Evet| D4{Giriş tarihi bugün veya sonrası mı?}
+    D4 -->|Hayır| E5["Giriş tarihi geçmiş bir tarih olamaz."]
+    D4 -->|Evet| D5{Kişi sayısı pozitif tam sayı mı?}
+    D5 -->|Hayır| E6["Kişi sayısı pozitif bir tam sayı olmalıdır."]
+    D5 -->|Evet| A3["rooms_for_guests: kapasitesi kişi sayısına yeten odalar"]
+    A3 --> D6{Fiyat sınırları geçerli mi?}
+    D6 -->|Hayır| E7["Minimum fiyat pozitif bir sayı olmalıdır. veya Maksimum fiyat pozitif bir sayı olmalıdır."]
+    D6 -->|Evet| D7{Minimum fiyat, maksimumdan büyük mü?}
+    D7 -->|Evet| E8["Minimum fiyat maksimum fiyattan büyük olamaz."]
+    D7 -->|Hayır| A4["filter_rooms: oda tipi ve fiyat aralığına göre süzülür"]
+    A4 --> D8{Sıradaki aday oda var mı?}
+    D8 -->|Evet| D9{"is_room_available: iptal edilmemiş rezervasyonlarla çakışma yok mu? (ayrıntı için 04 şeması)"}
+    D9 -->|Evet| A5[Oda uygun odalar listesine eklenir]
+    D9 -->|Hayır| D8
+    A5 --> D8
+    D8 -->|Hayır| D10{Uygun oda listesi boş mu?}
+    D10 -->|Evet| M1["Sonuç kutusu: Bu kriterlere uygun oda bulunamadı."]
+    D10 -->|Hayır| A6["Uygun odalar oda numarası sırasıyla tabloda gösterilir, son arama değerleri saklanır"]
+    M1 --> Z1([Bitiş])
+    A6 --> I2[/Tablodan oda seçimi ve Bu Odayı Seç/]
+    I2 --> D11{Tablodan oda seçildi mi?}
+    D11 -->|Hayır| E9["Lütfen tablodan bir oda seçin."]
+    D11 -->|Evet| A7["Oda no, giriş, çıkış ve kişi sayısı rezervasyon formuna aktarılır, Rezervasyon Yap sekmesine geçilir"]
+    A7 --> Z2([Bitiş: bkz. 03_rezervasyon_olusturma])
+    E9 --> A6
+
+
+    classDef hata fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef basari fill:#e2f5e6,stroke:#27ae60,color:#000
+    classDef girdi fill:#e8f0fe,stroke:#2e86de,color:#000
+    class E1,E2,E3,E4,E5,E6,E7,E8,E9 hata
+    class A6,A7,A5 basari
+    class I1,I2 girdi

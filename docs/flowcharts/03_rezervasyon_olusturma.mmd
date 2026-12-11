@@ -1,0 +1,51 @@
+%% Rezervasyon Oluşturma – Mini Otel Rezervasyon Sistemi
+flowchart TD
+    N0["Not: Kırmızı kutular App.run_safely ile #quot;Hata#quot; penceresinde gösterilen mesajlardır.<br/>Kullanıcı pencereyi kapatıp formu düzeltir ve tekrar dener."]
+    N0 -.- A1
+    A1([Başla: Rezervasyon Yap sekmesi]) --> I1[/Ad, soyad, telefon, oda no, giriş, çıkış, kişi sayısı/]
+    I1 --> A2["Rezervasyon Yap düğmesi: Hotel.preview_reservation çağrılır, run_safely ile"]
+    A2 --> D1{Ad dolu mu?}
+    D1 -->|Hayır| E1["Ad boş bırakılamaz."]
+    D1 -->|Evet| D2{Soyad dolu mu?}
+    D2 -->|Hayır| E2["Soyad boş bırakılamaz."]
+    D2 -->|Evet| D3{Telefon 0 ile başlayan 11 haneli mi?}
+    D3 -->|Hayır| E3["Telefon numarası 0 ile başlayan 11 haneli bir sayı olmalıdır (ör. 05321234567)."]
+    D3 -->|Evet| D4{Oda numarası pozitif tam sayı mı?}
+    D4 -->|Hayır| E4["Oda numarası pozitif bir tam sayı olmalıdır."]
+    D4 -->|Evet| D5{Oda mevcut mu?}
+    D5 -->|Hayır| E5["999 numaralı oda bulunamadı. (numara girilen oda no)"]
+    D5 -->|Evet| D6{Tarihler geçerli mi? biçim, çıkış girişten sonra, giriş geçmişte değil}
+    D6 -->|Hayır| E6["Giriş tarihi geçersiz. ... / Çıkış tarihi giriş tarihinden sonra olmalıdır. / Giriş tarihi geçmiş bir tarih olamaz."]
+    D6 -->|Evet| D7{Kişi sayısı pozitif tam sayı mı?}
+    D7 -->|Hayır| E7["Kişi sayısı pozitif bir tam sayı olmalıdır."]
+    D7 -->|Evet| D8{Kişi sayısı oda kapasitesini aşıyor mu?}
+    D8 -->|Evet| E8["Kişi sayısı (3) oda kapasitesini (2) aşıyor."]
+    D8 -->|Hayır| D9{Oda seçilen tarihlerde boş mu? is_room_available}
+    D9 -->|Hayır| E9["202 numaralı oda seçilen tarihlerde dolu."]
+    D9 -->|Evet| A3["price_breakdown: gece = çıkış - giriş, ara toplam = gecelik fiyat x gece"]
+    A3 --> D10{Gece sayısı 7 veya daha fazla mı?}
+    D10 -->|Evet| A4["İndirim = ara toplam x %10; toplam = ara toplam - indirim"]
+    D10 -->|Hayır| A5["İndirim yok; toplam = ara toplam"]
+    A4 --> A6["Önizleme özeti hazırlanır, kaydedilmez"]
+    A5 --> A6
+    A6 --> I2[/Rezervasyon Onayı penceresi: oda, tarihler, gece, gecelik fiyat, varsa Ara Toplam ve İndirim, Toplam Tutar/]
+    I2 --> D11{Kullanıcı onayladı mı?}
+    D11 -->|Hayır| X1["İşlem iptal; hiçbir şey kaydedilmez"]
+    X1 --> Z1([Bitiş])
+    D11 -->|Evet| A7["create_reservation: aynı doğrulamalar tekrar yapılır"]
+    A7 --> A8["Rezervasyon numarası = en büyük id + 1 (_next_reservation_id)"]
+    A8 --> A9["_save_reservations: önce reservations.json dosyasına yazılır"]
+    A9 --> D12{Dosyaya yazılabildi mi?}
+    D12 -->|Hayır| E10["reservations.json dosyasına kaydedilemedi; değişiklik yapılmadı. Dosyanın yazılabilir olduğunu ve diskte yer bulunduğunu kontrol edin. (StorageError, bellek değişmez)"]
+    D12 -->|Evet| A10["Bellekteki rezervasyon listesi güncellenir"]
+    A10 --> M1["Rezervasyon Oluşturuldu kutusu: Rezervasyon numaranız: id"]
+    M1 --> A11["Form temizlenir, odalar ve arama sonuçları tazelenir"]
+    A11 --> Z2([Bitiş])
+
+
+    classDef hata fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef basari fill:#e2f5e6,stroke:#27ae60,color:#000
+    classDef girdi fill:#e8f0fe,stroke:#2e86de,color:#000
+    class E1,E2,E3,E4,E5,E6,E7,E8,E9,E10 hata
+    class A10,M1,A11 basari
+    class I1,I2 girdi
